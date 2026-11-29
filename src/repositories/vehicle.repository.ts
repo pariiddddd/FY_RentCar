@@ -144,5 +144,72 @@ export const vehicleRepository = {
     })
     return vehicles.map((v) => v.kategori)
   },
+
+  async findAllAdmin() {
+    return prisma.mobil.findMany({
+      orderBy: { dibuatPada: "desc" },
+    })
+  },
+
+  async create(data: {
+    merk: string
+    model: string
+    kategori: string
+    tarifHarian: number
+    transmisi: Transmisi
+    kapasitasKursi: number
+    bahanBakar: string
+    tahun: number
+    nomorPlat: string
+    gambarUtama: string
+    deskripsi: string
+  }) {
+    return prisma.mobil.create({
+      data: {
+        ...data,
+        galeri: [data.gambarUtama],
+        aktif: true,
+      },
+    })
+  },
+
+  async update(
+    id: string,
+    data: {
+      merk?: string
+      model?: string
+      kategori?: string
+      tarifHarian?: number
+      transmisi?: Transmisi
+      kapasitasKursi?: number
+      bahanBakar?: string
+      tahun?: number
+      nomorPlat?: string
+      gambarUtama?: string
+      deskripsi?: string
+      aktif?: boolean
+    }
+  ) {
+    const updateData: any = { ...data }
+    if (data.gambarUtama) {
+      updateData.galeri = [data.gambarUtama]
+    }
+    return prisma.mobil.update({
+      where: { id },
+      data: updateData,
+    })
+  },
+
+  async toggleActive(id: string) {
+    const vehicle = await prisma.mobil.findUnique({
+      where: { id },
+      select: { aktif: true },
+    })
+    if (!vehicle) throw new Error("Kendaraan tidak ditemukan")
+    return prisma.mobil.update({
+      where: { id },
+      data: { aktif: !vehicle.aktif },
+    })
+  },
 }
 

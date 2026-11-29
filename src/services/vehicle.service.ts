@@ -31,5 +31,21 @@ export const vehicleService = {
     }
     return { available: true, message: "Kendaraan tersedia." }
   },
+
+  async getAllAdmin() {
+    return vehicleRepository.findAllAdmin()
+  },
+
+  async createVehicle(data: any) {
+    return vehicleRepository.create(data)
+  },
+
+  async updateVehicle(id: string, data: any) {
+    return vehicleRepository.update(id, data)
+  },
+
+  async toggleActive(id: string) {
+    return vehicleRepository.toggleActive(id)
+  },
 }
 
