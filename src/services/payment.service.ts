@@ -67,5 +67,17 @@ export const paymentService = {
   async getPaymentsByUser(userId: string) {
     return paymentRepository.findByUserId(userId)
   },
+
+  async getAllAdmin(filter?: { status?: StatusPembayaran }) {
+    return paymentRepository.findAllAdmin(filter)
+  },
+
+  async approvePayment(id: string) {
+    return paymentRepository.approvePayment(id)
+  },
+
+  async rejectPayment(id: string, reason: string) {
+    return paymentRepository.rejectPayment(id, reason)
+  },
 }
 
