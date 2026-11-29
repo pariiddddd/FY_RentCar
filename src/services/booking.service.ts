@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"
 import { bookingRepository } from "@/repositories/booking.repository"
 import { StatusPemesanan, StatusPembayaran, Peran } from "@prisma/client"
 import { calculateDays, rupiah } from "@/lib/utils"
+import { sendEmail } from "@/lib/email"
 
 export { calculateDays, rupiah }
 
@@ -169,6 +170,42 @@ export const bookingService = {
 
   async getBookingById(id: string) {
     return bookingRepository.findById(id)
+  },
+
+  async getAllAdmin(filter?: { status?: StatusPemesanan; search?: string }) {
+    return bookingRepository.findAllAdmin(filter)
+  },
+
+  async confirmBookingByAdmin(id: string) {
+    const updated = await bookingRepository.confirmBooking(id)
+
+    // Kirim email notifikasi
+    const recipient = updated.emailPenyewa || updated.pengguna?.email
+    if (recipient) {
+      await sendEmail({
+        to: recipient,
+        subject: `Pesanan Dikonfirmasi - ${updated.kodeReferensi} | FY Rent Car`,
+        text: `Halo ${updated.namaPenyewa},\n\nPesanan sewa mobil Anda dengan kode ${updated.kodeReferensi} untuk kendaraan ${updated.mobil.merk} ${updated.mobil.model} telah DIKONFIRMASI oleh admin.\nSilakan lakukan pembayaran sesuai petunjuk pada akun Anda.\n\nTerima kasih,\nTim FY Rent Car Padang`,
+      })
+    }
+
+    return updated
+  },
+
+  async rejectBookingByAdmin(id: string, reason: string) {
+    const updated = await bookingRepository.rejectBooking(id, reason)
+
+    // Kirim email notifikasi penolakan
+    const recipient = updated.emailPenyewa || updated.pengguna?.email
+    if (recipient) {
+      await sendEmail({
+        to: recipient,
+        subject: `Pemberitahuan Pesanan Ditolak - ${updated.kodeReferensi} | FY Rent Car`,
+        text: `Halo ${updated.namaPenyewa},\n\nMohon maaf, pesanan sewa mobil Anda dengan kode ${updated.kodeReferensi} untuk kendaraan ${updated.mobil.merk} ${updated.mobil.model} DITOLAK oleh admin.\n\nAlasan Penolakan: ${reason}\n\nAnda dapat memilih armada atau jadwal lain melalui katalog kami.\n\nSalam,\nTim FY Rent Car Padang`,
+      })
+    }
+
+    return updated
   },
 }
 
