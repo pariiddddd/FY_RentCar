@@ -1,0 +1,4 @@
+Letakkan folder "hemat-token" di salah satu lokasi:
+  - Per proyek : <folder-proyek>/.agent/skills/hemat-token/SKILL.md
+  - Semua proyek: ~/.gemini/antigravity/skills/hemat-token/SKILL.md
+Lalu buka percakapan baru (skill dimuat saat sesi dimulai).

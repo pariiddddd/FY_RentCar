@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fyrent-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: fyrent_user
+      POSTGRES_PASSWORD: fyrent_password
+      POSTGRES_DB: fyrentcar
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+

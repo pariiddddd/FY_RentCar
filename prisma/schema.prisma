@@ -1,0 +1,214 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Peran {
+  PELANGGAN
+  ADMIN
+  PEMILIK
+}
+
+enum StatusPemesanan {
+  MENUNGGU_KONFIRMASI
+  DIKONFIRMASI
+  DITOLAK
+  DIBATALKAN
+  SEDANG_DISEWA
+  SELESAI
+}
+
+enum StatusPembayaran {
+  BELUM_DIBAYAR
+  MENUNGGU_VERIFIKASI
+  LUNAS
+  DITOLAK
+}
+
+enum Transmisi {
+  Otomatis
+  Manual
+}
+
+enum StatusPerawatan {
+  DIJADWALKAN
+  DALAM_PERAWATAN
+  SELESAI
+}
+
+model Pengguna {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  kataSandi    String
+  nama         String
+  nomorTelepon String?
+  alamat       String?
+  peran        Peran        @default(PELANGGAN)
+  dibuatPada   DateTime     @default(now())
+  diperbaruiPada DateTime   @updatedAt
+
+  pelanggan    Pelanggan?
+  pemesanan    Pemesanan[]
+  notifikasi   Notifikasi[]
+
+  @@map("pengguna")
+}
+
+model Pelanggan {
+  id           String      @id @default(cuid())
+  penggunaId   String      @unique
+  pengguna     Pengguna    @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+  nama         String
+  nomorTelepon String
+  alamat       String
+  dibuatPada   DateTime    @default(now())
+  diperbaruiPada DateTime  @updatedAt
+
+  pemesanan    Pemesanan[]
+
+  @@map("pelanggan")
+}
+
+model Mobil {
+  id             String       @id @default(cuid())
+  merk           String
+  model          String
+  kategori       String
+  tarifHarian    Int
+  transmisi      Transmisi    @default(Otomatis)
+  kapasitasKursi Int
+  bahanBakar     String
+  tahun          Int
+  nomorPlat      String       @unique
+  gambarUtama    String
+  galeri         String[]
+  deskripsi      String
+  aktif          Boolean      @default(true)
+  popularitas    Int          @default(0)
+  dibuatPada     DateTime     @default(now())
+  diperbaruiPada DateTime     @updatedAt
+
+  pemesanan      Pemesanan[]
+  perawatan      Perawatan[]
+
+  @@index([kategori])
+  @@map("mobil")
+}
+
+model Pemesanan {
+  id               String           @id @default(cuid())
+  kodeReferensi    String           @unique
+  penggunaId       String
+  pelangganId      String?
+  mobilId          String
+  tanggalMulai     DateTime
+  tanggalSelesai   DateTime
+  lokasi           String
+  jumlahHari       Int
+  tarifHarian      Int
+  biayaLayanan     Int              @default(0)
+  totalBiaya       Int
+  status           StatusPemesanan  @default(MENUNGGU_KONFIRMASI)
+  statusPembayaran StatusPembayaran @default(BELUM_DIBAYAR)
+  catatan          String?
+  namaPenyewa      String
+  emailPenyewa     String
+  teleponPenyewa   String
+  alamatPenyewa    String
+  dibuatPada       DateTime         @default(now())
+  diperbaruiPada   DateTime         @updatedAt
+
+  pengguna         Pengguna         @relation(fields: [penggunaId], references: [id])
+  pelanggan        Pelanggan?       @relation(fields: [pelangganId], references: [id])
+  mobil            Mobil            @relation(fields: [mobilId], references: [id])
+  pembayaran       Pembayaran[]
+  pengambilan      Pengambilan?
+  pengembalian     Pengembalian?
+
+  @@index([mobilId])
+  @@index([penggunaId])
+  @@index([status])
+  @@map("pemesanan")
+}
+
+model Pembayaran {
+  id                String           @id @default(cuid())
+  kodeReferensi     String           @unique
+  pemesananId       String
+  pemesanan         Pemesanan        @relation(fields: [pemesananId], references: [id], onDelete: Cascade)
+  jumlah            Int
+  metode            String
+  status            StatusPembayaran @default(MENUNGGU_VERIFIKASI)
+  buktiPembayaran   String?
+  tanggalBayar      DateTime         @default(now())
+  tanggalVerifikasi DateTime?
+  dibuatPada        DateTime         @default(now())
+
+  @@index([pemesananId])
+  @@map("pembayaran")
+}
+
+model Pengambilan {
+  id           String    @id @default(cuid())
+  pemesananId  String    @unique
+  pemesanan    Pemesanan @relation(fields: [pemesananId], references: [id], onDelete: Cascade)
+  waktuAmbil   DateTime  @default(now())
+  kondisiAmbil String
+  dibuatPada   DateTime  @default(now())
+
+  @@map("pengambilan")
+}
+
+model Pengembalian {
+  id                 String    @id @default(cuid())
+  pemesananId        String    @unique
+  pemesanan          Pemesanan @relation(fields: [pemesananId], references: [id], onDelete: Cascade)
+  waktuKembali       DateTime  @default(now())
+  kondisiKembali     String
+  dendaKeterlambatan Int       @default(0)
+  dibuatPada         DateTime  @default(now())
+
+  @@map("pengembalian")
+}
+
+model Perawatan {
+  id             String          @id @default(cuid())
+  mobilId        String
+  mobil          Mobil           @relation(fields: [mobilId], references: [id], onDelete: Cascade)
+  tanggalMulai   DateTime
+  tanggalSelesai DateTime
+  jenisPerawatan String
+  biaya          Int             @default(0)
+  status         StatusPerawatan @default(DIJADWALKAN)
+  catatan        String?
+  dibuatPada     DateTime        @default(now())
+
+  @@index([mobilId])
+  @@map("perawatan")
+}
+
+model Notifikasi {
+  id          String   @id @default(cuid())
+  penggunaId  String
+  pengguna    Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+  judul       String
+  pesan       String
+  sudahDibaca Boolean  @default(false)
+  dibuatPada  DateTime @default(now())
+
+  @@index([penggunaId])
+  @@map("notifikasi")
+}
+
+model Pengaturan {
+  id    String @id @default(cuid())
+  kunci String @unique
+  nilai String
+
+  @@map("pengaturan")
+}
+
