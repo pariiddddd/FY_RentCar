@@ -40,19 +40,18 @@ export function CustomerOverviewContent({
     }
   }
 
-  // Active bookings: MENUNGGU_KONFIRMASI, DIKONFIRMASI, SEDANG_DISEWA
   const activeBookings = bookings.filter((b) =>
     ["MENUNGGU_KONFIRMASI", "DIKONFIRMASI", "SEDANG_DISEWA"].includes(b.status),
   )
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardTop
-        title="Ringkasan"
+        title="Ringkasan Akun"
         subtitle="Kelola perjalanan dan data akun milikmu."
       />
 
-      <div className="stat-grid customer-stats">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           icon="calendar"
           label="Total Pemesanan"
@@ -79,14 +78,21 @@ export function CustomerOverviewContent({
         />
       </div>
 
-      <section className="table-card">
-        <div className="table-head">
+      <section className="bg-white rounded-md border border-slate-200/80 overflow-hidden">
+        <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3>Pemesanan aktif</h3>
-            <p>Status terbaru dari pesanan Anda.</p>
+            <h2 className="font-serif text-xl font-semibold text-[#142b4a]">
+              Pemesanan Aktif
+            </h2>
+            <p className="text-xs text-slate-500">
+              Status terbaru dari pesanan Anda.
+            </p>
           </div>
-          <Link href="/catalog" className="btn btn-ghost">
-            Sewa Lagi →
+          <Link
+            href="/mobil"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-slate-200 text-xs font-medium text-[#142b4a] hover:bg-slate-50 transition-colors self-start sm:self-auto"
+          >
+            Sewa Lagi &rarr;
           </Link>
         </div>
 
@@ -120,7 +126,6 @@ export function CustomerOverviewContent({
       )}
 
       <Toast text={toast} onClose={() => setToast("")} />
-    </>
+    </div>
   )
 }
-

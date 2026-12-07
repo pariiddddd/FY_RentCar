@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { DashboardTop } from "@/components/account/DashboardTop"
-import { Button } from "@/components/ui/Button"
 import { Toast } from "@/components/ui/Toast"
 
 export function CustomerProfileContent({
@@ -49,62 +48,95 @@ export function CustomerProfileContent({
   }
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardTop
         title="Profil Saya"
         subtitle="Kelola informasi data diri dan kontak Anda."
       />
 
-      <section className="form-card profile-card" style={{ maxWidth: "680px" }}>
-        <h2>Profil Saya</h2>
-        <p>Perbarui informasi identitas untuk kemudahan penyewaan mobil.</p>
+      <section className="bg-white rounded-md border border-slate-200/80 p-6 sm:p-8 max-w-2xl">
+        <div className="pb-4 mb-5 border-b border-slate-100">
+          <h2 className="font-serif text-xl font-semibold text-[#142b4a]">
+            Informasi Identitas
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            Perbarui data diri untuk mempermudah proses verifikasi penyewaan mobil.
+          </p>
+        </div>
 
-        <form className="form-grid" onSubmit={handleSubmit}>
-          <label>
-            <span>Nama lengkap</span>
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">
+                Nama Lengkap
+              </label>
+              <input
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                className="w-full text-xs px-3 py-2 border border-slate-200 rounded-md focus:outline-hidden focus:border-[#2563eb]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">
+                Nomor Telepon
+              </label>
+              <input
+                name="phone"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                required
+                className="w-full text-xs px-3 py-2 border border-slate-200 rounded-md focus:outline-hidden focus:border-[#2563eb]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">
+              Alamat Email
+            </label>
             <input
-              name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
+              value={user.email}
+              disabled
+              className="w-full text-xs px-3 py-2 border border-slate-200 rounded-md bg-slate-50 text-slate-500 cursor-not-allowed"
             />
-          </label>
-          <label>
-            <span>Nomor telepon</span>
-            <input
-              name="phone"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              required
-            />
-          </label>
-          <label className="wide">
-            <span>Email</span>
-            <input value={user.email} disabled />
-          </label>
-          <label className="wide">
-            <span>Alamat lengkap</span>
+          </div>
+
+          <div>
+            <label className="block text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-1">
+              Alamat Lengkap
+            </label>
             <textarea
               name="address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               rows={3}
               required
+              className="w-full text-xs px-3 py-2 border border-slate-200 rounded-md focus:outline-hidden focus:border-[#2563eb]"
             />
-          </label>
+          </div>
 
-          {error && <div className="form-error wide">{error}</div>}
+          {error && (
+            <div className="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-700">
+              {error}
+            </div>
+          )}
 
-          <div className="wide" style={{ marginTop: "12px" }}>
-            <Button type="submit" disabled={loading}>
+          <div className="pt-3 border-t border-slate-100 flex justify-end">
+            <button
+              type="submit"
+              disabled={loading}
+              className="px-5 py-2.5 rounded-md bg-[#2563eb] hover:bg-blue-600 text-white text-xs font-medium transition-colors disabled:opacity-50"
+            >
               {loading ? "Menyimpan..." : "Simpan Perubahan"}
-            </Button>
+            </button>
           </div>
         </form>
       </section>
 
       <Toast text={toast} onClose={() => setToast("")} />
-    </>
+    </div>
   )
 }
-

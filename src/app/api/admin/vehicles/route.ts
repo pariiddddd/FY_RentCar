@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { checkRole } from "@/lib/auth-check"
 import { Peran, Transmisi } from "@prisma/client"
 import { vehicleService } from "@/services/vehicle.service"
@@ -39,6 +40,9 @@ export async function POST(req: NextRequest) {
       ...parsed.data,
       transmisi: parsed.data.transmisi as Transmisi,
     })
+
+    revalidatePath("/")
+    revalidatePath("/mobil")
 
     return NextResponse.json({ success: true, data: vehicle }, { status: 201 })
   } catch (error: any) {

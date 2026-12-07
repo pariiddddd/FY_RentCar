@@ -29,7 +29,7 @@ export function EditorialNavbar() {
 
   const getDashboardUrl = () => {
     if (!user) return "/login"
-    if (user.role === "ADMIN" || user.role === "PEMILIK") return "/admin/overview"
+    if (user.role === "ADMIN" || user.role === "PEMILIK") return "/admin"
     return "/account/overview"
   }
 

@@ -16,12 +16,11 @@ export default async function AccountLayout({
   }
 
   return (
-    <div className="dashboard-shell customer-shell">
-      <CustomerSidebar />
-      <main className="dash-main">
+    <div className="min-h-screen bg-[#f5f7fa] font-sans text-slate-800 flex flex-col md:flex-row antialiased">
+      <CustomerSidebar userName={session.user.name || "Pelanggan"} />
+      <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-6xl mx-auto w-full">
         {children}
       </main>
     </div>
   )
 }
-

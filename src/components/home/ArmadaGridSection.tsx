@@ -15,6 +15,7 @@ export interface CategoryItem {
   name: string
   slug: string
   count: number
+  models: string[]
   description: string
   image: string | null
 }
@@ -178,6 +179,12 @@ export function ArmadaGridSection({ categories }: ArmadaGridSectionProps) {
               <p className="text-xs text-white/70 max-w-sm font-light leading-relaxed">
                 {cat.description}
               </p>
+
+              {cat.models.length > 0 && (
+                <p className="mt-3 text-[11px] text-sky-200/90 font-medium tracking-wide truncate">
+                  {cat.models.join(" · ")}
+                </p>
+              )}
             </div>
           </Link>
         ))}

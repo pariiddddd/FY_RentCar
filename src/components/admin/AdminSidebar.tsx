@@ -20,9 +20,9 @@ interface MenuItem {
 }
 
 const MENU_ITEMS: MenuItem[] = [
-  { name: "Dashboard", href: "/admin", icon: "home", ownerAllowed: true },
+  { name: "Dashboard", href: "/admin", icon: "dashboard", ownerAllowed: true },
   { name: "Armada Mobil", href: "/admin/mobil", icon: "car", ownerAllowed: false },
-  { name: "Pesanan", href: "/admin/pesanan", icon: "booking", ownerAllowed: false },
+  { name: "Pesanan", href: "/admin/pesanan", icon: "calendar", ownerAllowed: false },
   { name: "Pembayaran", href: "/admin/pembayaran", icon: "wallet", ownerAllowed: false },
   { name: "Pengambilan & Kembali", href: "/admin/pengambilan", icon: "settings", ownerAllowed: false },
   { name: "Pelanggan", href: "/admin/pelanggan", icon: "user", ownerAllowed: false },
@@ -119,7 +119,7 @@ export function AdminSidebar({ role, userName }: AdminSidebarProps) {
           className="p-1.5 text-white/80 hover:text-white bg-white/5 rounded-md border border-white/10"
           aria-label="Buka Menu"
         >
-          <Icon name="bars" size={20} />
+          <Icon name="menu" size={20} />
         </button>
       </div>
 

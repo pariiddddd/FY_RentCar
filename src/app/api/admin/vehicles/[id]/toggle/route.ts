@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { checkRole } from "@/lib/auth-check"
 import { Peran } from "@prisma/client"
 import { vehicleService } from "@/services/vehicle.service"
@@ -13,6 +14,8 @@ export async function PATCH(
   try {
     const { id } = await params
     const updated = await vehicleService.toggleActive(id)
+    revalidatePath("/")
+    revalidatePath("/mobil")
     return NextResponse.json({ success: true, data: updated })
   } catch (error) {
     console.error("[ADMIN TOGGLE VEHICLE ERROR]", error)

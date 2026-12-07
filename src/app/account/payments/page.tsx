@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { DashboardTop } from "@/components/account/DashboardTop"
-import { Status } from "@/components/ui/Status"
+import { AdminBadge } from "@/components/admin/AdminBadge"
 import { EmptyState } from "@/components/account/EmptyState"
 import { rupiah } from "@/lib/utils"
 
@@ -37,59 +37,66 @@ export default async function AccountPaymentsPage() {
   }
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardTop
         title="Pembayaran"
         subtitle="Riwayat pembayaran dan verifikasi bukti transfer."
       />
 
-      <section className="table-card">
-        <div className="table-head">
-          <div>
-            <h3>Informasi pembayaran</h3>
-            <p>Daftar transaksi pembayaran untuk pemesanan terkonfirmasi.</p>
-          </div>
+      <section className="bg-white rounded-md border border-slate-200/80 overflow-hidden">
+        <div className="p-5 border-b border-slate-100">
+          <h2 className="font-serif text-xl font-semibold text-[#142b4a]">
+            Informasi Pembayaran
+          </h2>
+          <p className="text-xs text-slate-500">
+            Daftar transaksi pembayaran untuk pemesanan terkonfirmasi.
+          </p>
         </div>
 
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Referensi</th>
-                <th>Booking</th>
-                <th>Metode</th>
-                <th>Jumlah</th>
-                <th>Tanggal</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {payments.map((p) => (
-                <tr key={p.id}>
-                  <td>
-                    <b>{p.kodeReferensi}</b>
-                  </td>
-                  <td>{p.pemesanan.kodeReferensi}</td>
-                  <td>{p.metode}</td>
-                  <td>{rupiah(p.jumlah)}</td>
-                  <td>{formatDate(p.tanggalBayar)}</td>
-                  <td>
-                    <Status>{p.status}</Status>
-                  </td>
+        {payments.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs text-slate-700">
+              <thead className="bg-[#f8fafc] text-slate-500 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-100">
+                <tr>
+                  <th className="py-3 px-4">Referensi</th>
+                  <th className="py-3 px-4">Booking</th>
+                  <th className="py-3 px-4">Metode</th>
+                  <th className="py-3 px-4">Jumlah</th>
+                  <th className="py-3 px-4">Tanggal</th>
+                  <th className="py-3 px-4">Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-
-          {!payments.length && (
-            <EmptyState
-              title="Belum ada pembayaran"
-              text="Ajukan pembayaran dari detail booking yang telah dikonfirmasi admin."
-            />
-          )}
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {payments.map((p) => (
+                  <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-3 px-4 font-mono font-medium text-slate-900">
+                      {p.kodeReferensi}
+                    </td>
+                    <td className="py-3 px-4 font-mono text-slate-600">
+                      {p.pemesanan.kodeReferensi}
+                    </td>
+                    <td className="py-3 px-4 text-slate-700">{p.metode}</td>
+                    <td className="py-3 px-4 font-semibold text-slate-900">
+                      {rupiah(p.jumlah)}
+                    </td>
+                    <td className="py-3 px-4 text-slate-500">
+                      {formatDate(p.tanggalBayar)}
+                    </td>
+                    <td className="py-3 px-4">
+                      <AdminBadge status={p.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState
+            title="Belum ada pembayaran"
+            text="Ajukan pembayaran dari detail booking yang telah dikonfirmasi admin."
+          />
+        )}
       </section>
-    </>
+    </div>
   )
 }
-

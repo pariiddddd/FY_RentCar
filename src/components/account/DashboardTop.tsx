@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useSession } from "next-auth/react"
 import { useEffect, useState } from "react"
+import { Icon } from "@/components/ui/Icon"
 
 export function DashboardTop({
   title,
@@ -45,28 +46,38 @@ export function DashboardTop({
       : "Pelanggan"
 
   return (
-    <header className="dash-top">
+    <header className="mb-8 pb-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1>{title}</h1>
-        <p>{subtitle}</p>
+        <h1 className="font-serif text-3xl font-semibold text-[#142b4a] tracking-tight">
+          {title}
+        </h1>
+        <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
       </div>
-      <div>
+
+      <div className="flex items-center gap-3">
         <Link
           href="/account/notifications"
-          className="notification"
           aria-label="Lihat notifikasi"
+          className="relative w-9 h-9 rounded-md bg-white border border-slate-200/80 text-[#142b4a] hover:border-[#2563eb] flex items-center justify-center transition-colors"
         >
-          {unread > 0 ? unread : "○"}
+          <Icon name="shield" size={16} />
+          {unread > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2563eb] text-white text-[10px] font-bold flex items-center justify-center">
+              {unread}
+            </span>
+          )}
         </Link>
-        <div className="admin-user">
-          <span>{initials}</span>
-          <div>
-            <b>{userName}</b>
-            <small>{roleLabel}</small>
+
+        <div className="flex items-center gap-2.5 bg-white px-3 py-1.5 rounded-md border border-slate-200/80">
+          <span className="w-7 h-7 rounded-full bg-[#142b4a] text-white text-[10px] font-bold flex items-center justify-center">
+            {initials}
+          </span>
+          <div className="leading-tight">
+            <b className="block text-xs font-semibold text-[#142b4a]">{userName}</b>
+            <small className="text-[10px] text-slate-400">{roleLabel}</small>
           </div>
         </div>
       </div>
     </header>
   )
 }
-

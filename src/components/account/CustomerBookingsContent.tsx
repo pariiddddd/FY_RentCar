@@ -44,19 +44,26 @@ export function CustomerBookingsContent({
   }
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardTop
         title="Pemesanan Saya"
         subtitle="Semua daftar pemesanan rental mobil Anda."
       />
 
-      <section className="table-card">
-        <div className="table-head">
+      <section className="bg-white rounded-md border border-slate-200/80 overflow-hidden">
+        <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3>Pemesanan saya</h3>
-            <p>Semua booking milik akun ini.</p>
+            <h2 className="font-serif text-xl font-semibold text-[#142b4a]">
+              Daftar Pemesanan
+            </h2>
+            <p className="text-xs text-slate-500">
+              Semua booking milik akun ini. Klik Detail untuk melihat rincian atau membayar.
+            </p>
           </div>
-          <Link href="/catalog" className="btn btn-primary">
+          <Link
+            href="/mobil"
+            className="inline-flex items-center px-4 py-2 rounded-md bg-[#2563eb] hover:bg-blue-600 text-white text-xs font-medium transition-colors self-start sm:self-auto"
+          >
             Buat Pemesanan
           </Link>
         </div>
@@ -91,7 +98,6 @@ export function CustomerBookingsContent({
       )}
 
       <Toast text={toast} onClose={() => setToast("")} />
-    </>
+    </div>
   )
 }
-

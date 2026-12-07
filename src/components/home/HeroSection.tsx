@@ -80,7 +80,7 @@ export function HeroSection({ heroImages, hasVideo = false }: HeroSectionProps) 
   return (
     <section
       ref={heroRef}
-      className="relative w-full h-[100svh] min-h-[100svh] flex items-center justify-center overflow-hidden bg-[#142b4a]"
+      className="relative w-full h-[100svh] min-h-[100svh] flex items-end justify-center pb-20 sm:pb-24 overflow-hidden bg-[#142b4a]"
     >
       {/* Background Container dengan Parallax */}
       <div
@@ -112,7 +112,7 @@ export function HeroSection({ heroImages, hasVideo = false }: HeroSectionProps) 
                   fill
                   priority={idx === 0}
                   sizes="100vw"
-                  className="object-cover"
+                  className="object-cover object-[center_55%]"
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-b from-[#142b4a] via-[#0e213b] to-[#091527] relative">
@@ -124,13 +124,13 @@ export function HeroSection({ heroImages, hasVideo = false }: HeroSectionProps) 
         )}
       </div>
 
-      {/* Overlay Gelap Navy (35-45%) */}
-      <div className="absolute inset-0 bg-[#142b4a]/40 z-20 pointer-events-none" />
+      {/* Overlay Gradien Tipis agar Objek Alam Tetap Jelas & Teks Kontras */}
+      <div className="absolute inset-0 bg-gradient-to-b from-[#142b4a]/30 via-[#142b4a]/10 to-[#142b4a]/75 z-20 pointer-events-none" />
 
       {/* Hero Content */}
       <div
         ref={contentRef}
-        className="relative z-30 container mx-auto px-6 max-w-4xl text-center text-white flex flex-col items-center"
+        className="relative z-30 container mx-auto px-6 max-w-4xl text-center text-white flex flex-col items-center drop-shadow-[0_2px_14px_rgba(10,25,47,0.65)]"
       >
         <span className="inline-block text-[11px] sm:text-xs font-semibold tracking-[0.3em] uppercase text-sky-200/90 mb-5">
           FY RENT CAR · PADANG, SUMATERA BARAT

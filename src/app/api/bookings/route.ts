@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
+import { prisma } from "@/lib/prisma"
 import { bookingService } from "@/services/booking.service"
 import { z } from "zod"
 
@@ -36,6 +37,21 @@ export async function POST(req: Request) {
   }
 
   try {
+    const dbUser = await prisma.pengguna.findUnique({
+      where: { id: session.user.id },
+      select: { id: true },
+    })
+
+    if (!dbUser) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Sesi akun Anda sudah kedaluwarsa. Silakan keluar (Logout) lalu masuk kembali.",
+        },
+        { status: 401 }
+      )
+    }
+
     const body = await req.json()
     const validated = createBookingSchema.parse(body)
 

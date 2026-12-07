@@ -27,45 +27,58 @@ function getPublicAsset(relPath: string): string | null {
   }
 }
 
+function getCategoryStats<T extends { merk: string; model: string }>(
+  vehicles: T[],
+  matcher: (v: T) => boolean
+) {
+  const matched = vehicles.filter(matcher)
+  const models = Array.from(new Set(matched.map((v) => `${v.merk} ${v.model}`)))
+  return { count: matched.length, models }
+}
+
 export default async function HomePage() {
   // Ambil data kendaraan dari database lewat service yang sudah ada
   const activeVehicles = await vehicleService.getVehicles({ onlyActive: true })
 
-  // Hitung ketersediaan unit per kategori dari database riil
-  const cityCarCount = activeVehicles.filter(
+  // Hitung ketersediaan unit & daftar jenis mobil unik per kategori dari database riil
+  const cityCarStats = getCategoryStats(
+    activeVehicles,
     (v) =>
       v.kategori.toLowerCase().includes("city") ||
       v.kategori.toLowerCase().includes("lcgc")
-  ).length
+  )
 
-  const hatchbackCount = activeVehicles.filter((v) =>
+  const hatchbackStats = getCategoryStats(activeVehicles, (v) =>
     v.kategori.toLowerCase().includes("hatchback")
-  ).length
+  )
 
-  const mpvCount = activeVehicles.filter((v) =>
+  const mpvStats = getCategoryStats(activeVehicles, (v) =>
     v.kategori.toLowerCase().includes("mpv")
-  ).length
+  )
 
-  const suvCount = activeVehicles.filter(
+  const suvStats = getCategoryStats(
+    activeVehicles,
     (v) =>
       v.kategori.toLowerCase().includes("suv") ||
       v.kategori.toLowerCase().includes("crossover")
-  ).length
+  )
 
-  const minibusCount = activeVehicles.filter(
+  const minibusStats = getCategoryStats(
+    activeVehicles,
     (v) =>
       v.kategori.toLowerCase().includes("minibus") ||
       v.kategori.toLowerCase().includes("commuter") ||
       v.kategori.toLowerCase().includes("hiace") ||
       v.kategori.toLowerCase().includes("elf")
-  ).length
+  )
 
-  const mewahSedanCount = activeVehicles.filter(
+  const mewahSedanStats = getCategoryStats(
+    activeVehicles,
     (v) =>
       v.kategori.toLowerCase().includes("mewah") ||
       v.kategori.toLowerCase().includes("sedan") ||
       v.kategori.toLowerCase().includes("alphard")
-  ).length
+  )
 
   // Asset Hero
   const heroImages = [
@@ -81,7 +94,8 @@ export default async function HomePage() {
       id: "city-car-lcgc",
       name: "City Car & LCGC",
       slug: "city-car-lcgc",
-      count: cityCarCount,
+      count: cityCarStats.count,
+      models: cityCarStats.models,
       description:
         "Mobil kecil irit dan mudah diparkir untuk mobilitas harian lincah di perkotaan.",
       image: getPublicAsset("/images/kategori-city-car-lcgc.jpg"),
@@ -90,7 +104,8 @@ export default async function HomePage() {
       id: "hatchback",
       name: "Hatchback",
       slug: "hatchback",
-      count: hatchbackCount,
+      count: hatchbackStats.count,
+      models: hatchbackStats.models,
       description:
         "Desain kompak dengan pintu bagasi menyatu kabin yang fleksibel dan dinamis.",
       image: getPublicAsset("/images/kategori-hatchback.jpg"),
@@ -99,7 +114,8 @@ export default async function HomePage() {
       id: "mpv",
       name: "MPV",
       slug: "mpv",
-      count: mpvCount,
+      count: mpvStats.count,
+      models: mpvStats.models,
       description:
         "Mobil keluarga dengan kabin lapang 5-7 penumpang untuk kenyamanan maksimal bersama rekan atau keluarga.",
       image: getPublicAsset("/images/kategori-mpv.jpg"),
@@ -108,7 +124,8 @@ export default async function HomePage() {
       id: "suv-crossover",
       name: "SUV & Crossover",
       slug: "suv-crossover",
-      count: suvCount,
+      count: suvStats.count,
+      models: suvStats.models,
       description:
         "Ground clearance tinggi dan ketangguhan suspensi untuk jalur menanjak serta antarkota.",
       image: getPublicAsset("/images/kategori-suv-crossover.jpg"),
@@ -117,7 +134,8 @@ export default async function HomePage() {
       id: "minibus-commuter",
       name: "Minibus & Commuter",
       slug: "minibus-commuter",
-      count: minibusCount,
+      count: minibusStats.count,
+      models: minibusStats.models,
       description:
         "Daya tampung besar 10+ penumpang untuk perjalanan rombongan, dinas, atau wisata.",
       image: getPublicAsset("/images/kategori-minibus-commuter.jpg"),
@@ -126,7 +144,8 @@ export default async function HomePage() {
       id: "mewah-sedan",
       name: "Mewah & Sedan",
       slug: "mewah-sedan",
-      count: mewahSedanCount,
+      count: mewahSedanStats.count,
+      models: mewahSedanStats.models,
       description:
         "Kenyamanan suspensi eksklusif dan kemewahan eksekutif untuk tamu VIP serta acara formal.",
       image: getPublicAsset("/images/kategori-mewah-sedan.jpg"),

@@ -1,6 +1,6 @@
 "use client"
 
-import { Status } from "@/components/ui/Status"
+import { AdminBadge } from "@/components/admin/AdminBadge"
 import { EmptyState } from "./EmptyState"
 import { rupiah } from "@/lib/utils"
 import { BookingDetailItem } from "./BookingDetailModal"
@@ -25,44 +25,50 @@ export function BookingTable({
     })
   }
 
+  if (!bookings.length) {
+    return <EmptyState title={emptyTitle} text={emptyText} />
+  }
+
   return (
-    <div className="table-scroll">
-      <table>
-        <thead>
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-xs text-slate-700">
+        <thead className="bg-[#f8fafc] text-slate-500 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-100">
           <tr>
-            <th>ID Booking</th>
-            <th>Kendaraan</th>
-            <th>Periode</th>
-            <th>Total</th>
-            <th>Status</th>
-            <th>Pembayaran</th>
-            <th>Aksi</th>
+            <th className="py-3 px-4">ID Booking</th>
+            <th className="py-3 px-4">Kendaraan</th>
+            <th className="py-3 px-4">Periode</th>
+            <th className="py-3 px-4">Total</th>
+            <th className="py-3 px-4">Status</th>
+            <th className="py-3 px-4">Pembayaran</th>
+            <th className="py-3 px-4 text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-slate-100">
           {bookings.map((booking) => (
-            <tr key={booking.id}>
-              <td>
-                <b>{booking.kodeReferensi}</b>
+            <tr key={booking.id} className="hover:bg-slate-50/70 transition-colors">
+              <td className="py-3 px-4 font-mono font-medium text-slate-900">
+                {booking.kodeReferensi}
               </td>
-              <td>
+              <td className="py-3 px-4 font-medium text-slate-900">
                 {booking.mobil ? `${booking.mobil.merk} ${booking.mobil.model}` : "-"}
               </td>
-              <td>
-                {formatDate(booking.tanggalMulai)}–{formatDate(booking.tanggalSelesai)}
+              <td className="py-3 px-4 text-slate-600">
+                {formatDate(booking.tanggalMulai)} – {formatDate(booking.tanggalSelesai)}
               </td>
-              <td>{rupiah(booking.totalBiaya)}</td>
-              <td>
-                <Status>{booking.status}</Status>
+              <td className="py-3 px-4 font-semibold text-slate-900">
+                {rupiah(booking.totalBiaya)}
               </td>
-              <td>
-                <Status>{booking.statusPembayaran}</Status>
+              <td className="py-3 px-4">
+                <AdminBadge status={booking.status} />
               </td>
-              <td>
+              <td className="py-3 px-4">
+                <AdminBadge status={booking.statusPembayaran} />
+              </td>
+              <td className="py-3 px-4 text-right">
                 <button
                   type="button"
-                  className="link-button"
                   onClick={() => onDetail(booking)}
+                  className="px-2.5 py-1 text-xs font-medium text-[#2563eb] bg-blue-50 hover:bg-blue-100 rounded border border-blue-200/60 transition-colors"
                 >
                   Detail
                 </button>
@@ -71,11 +77,6 @@ export function BookingTable({
           ))}
         </tbody>
       </table>
-
-      {!bookings.length && (
-        <EmptyState title={emptyTitle} text={emptyText} />
-      )}
     </div>
   )
 }
-

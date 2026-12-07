@@ -70,10 +70,17 @@ export const bookingService = {
     const randomSuffix = Math.random().toString().slice(2, 8)
     const reference = `FYR-${new Date().getFullYear()}-${randomSuffix}`
 
-    // Find customer profile if exists
-    const customer = await prisma.pelanggan.findUnique({
-      where: { penggunaId: data.userId },
+    // Verify user exists to prevent foreign key errors on stale sessions
+    const user = await prisma.pengguna.findUnique({
+      where: { id: data.userId },
+      include: { pelanggan: true },
     })
+
+    if (!user) {
+      throw new Error("Sesi akun Anda tidak valid atau kedaluwarsa. Silakan keluar dan masuk kembali.")
+    }
+
+    const customer = user.pelanggan
 
     return bookingRepository.create({
       kodeReferensi: reference,

@@ -32,18 +32,20 @@ export function CustomerHistoryContent({
   }
 
   return (
-    <>
+    <div className="space-y-6">
       <DashboardTop
         title="Riwayat Penyewaan"
         subtitle="Daftar perjalanan yang telah selesai atau dibatalkan."
       />
 
-      <section className="table-card">
-        <div className="table-head">
-          <div>
-            <h3>Riwayat penyewaan</h3>
-            <p>Booking selesai, dibatalkan, atau ditolak.</p>
-          </div>
+      <section className="bg-white rounded-md border border-slate-200/80 overflow-hidden">
+        <div className="p-5 border-b border-slate-100">
+          <h2 className="font-serif text-xl font-semibold text-[#142b4a]">
+            Arsip Penyewaan
+          </h2>
+          <p className="text-xs text-slate-500">
+            Booking selesai, dibatalkan, atau ditolak.
+          </p>
         </div>
 
         <BookingTable
@@ -64,7 +66,6 @@ export function CustomerHistoryContent({
       )}
 
       <Toast text={toast} onClose={() => setToast("")} />
-    </>
+    </div>
   )
 }
-

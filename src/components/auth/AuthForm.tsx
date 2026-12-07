@@ -89,7 +89,7 @@ export function AuthForm({ initialMode = "login" }: { initialMode?: "login" | "r
           if (callbackUrl) {
             router.push(callbackUrl)
           } else if (role === "ADMIN" || role === "PEMILIK") {
-            router.push("/admin/overview")
+            router.push("/admin")
           } else {
             router.push("/account/overview")
           }
@@ -124,7 +124,7 @@ export function AuthForm({ initialMode = "login" }: { initialMode?: "login" | "r
       if (callbackUrl) {
         router.push(callbackUrl)
       } else if (role === "admin") {
-        router.push("/admin/overview")
+        router.push("/admin")
       } else {
         router.push("/account/overview")
       }
