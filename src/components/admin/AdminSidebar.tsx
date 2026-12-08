@@ -111,7 +111,7 @@ export function AdminSidebar({ role, userName }: AdminSidebarProps) {
   return (
     <>
       {/* Mobile Topbar with Hamburger */}
-      <div className="md:hidden sticky top-0 z-40 bg-[#142b4a] text-white px-4 py-3 flex items-center justify-between border-b border-white/10">
+      <div className="md:hidden print:hidden sticky top-0 z-40 bg-[#142b4a] text-white px-4 py-3 flex items-center justify-between border-b border-white/10">
         <Logo light />
         <button
           type="button"
@@ -137,7 +137,7 @@ export function AdminSidebar({ role, userName }: AdminSidebarProps) {
       )}
 
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden md:block w-64 h-screen sticky top-0 shrink-0">
+      <aside className="hidden md:block print:hidden w-64 h-screen sticky top-0 shrink-0">
         <NavContent />
       </aside>
     </>

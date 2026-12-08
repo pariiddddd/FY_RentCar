@@ -38,7 +38,7 @@ export function EditorialNavbar() {
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
         scrolled
           ? "bg-[#142b4a]/95 backdrop-blur-md border-b border-white/10 py-3 shadow-lg"
-          : "bg-transparent border-b border-white/10 py-5"
+          : "bg-transparent border-b border-transparent py-5"
       }`}
     >
       <div className="container flex items-center justify-between">

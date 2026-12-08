@@ -45,36 +45,49 @@ export const adminRepository = {
       },
     })
 
-    // 5. Pendapatan 6 bulan terakhir
-    const sixMonthsRevenue: { month: string; total: number }[] = []
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
-      const endD = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999)
-      const monthLabel = d.toLocaleDateString("id-ID", { month: "short", year: "2-digit" })
+    // 5. Pendapatan 12 bulan dalam tahun berjalan (dimulai 1 Januari - 31 Desember)
+    const currentYear = now.getFullYear()
+    const startOfYear = new Date(currentYear, 0, 1, 0, 0, 0, 0)
+    const endOfYear = new Date(currentYear, 11, 31, 23, 59, 59, 999)
 
-      const agg = await prisma.pembayaran.aggregate({
-        _sum: { jumlah: true },
-        where: {
-          status: StatusPembayaran.LUNAS,
-          dibuatPada: {
-            gte: d,
-            lte: endD,
-          },
+    const yearPayments = await prisma.pembayaran.findMany({
+      where: {
+        status: StatusPembayaran.LUNAS,
+        dibuatPada: {
+          gte: startOfYear,
+          lte: endOfYear,
         },
-      })
+      },
+      select: {
+        jumlah: true,
+        dibuatPada: true,
+      },
+    })
 
-      sixMonthsRevenue.push({
-        month: monthLabel,
-        total: agg._sum.jumlah || 0,
-      })
+    const monthTotals = new Array(12).fill(0)
+    for (const p of yearPayments) {
+      const mIdx = new Date(p.dibuatPada).getMonth()
+      monthTotals[mIdx] += p.jumlah
     }
+
+    const MONTH_SHORT = [
+      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+      "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+    ]
+
+    const annualRevenue = MONTH_SHORT.map((month, idx) => ({
+      month,
+      total: monthTotals[idx],
+    }))
 
     return {
       pendingOrdersCount,
       activeRentalsCount,
       monthlyRevenue,
       latestOrders,
-      sixMonthsRevenue,
+      annualRevenue,
+      currentYear,
+      currentMonthIndex: now.getMonth(),
     }
   },
 }

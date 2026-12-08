@@ -14,10 +14,10 @@ export async function GET(req: NextRequest) {
 
     const now = new Date()
     const startDate = startStr
-      ? new Date(startStr)
+      ? new Date(`${startStr}T00:00:00`)
       : new Date(now.getFullYear(), now.getMonth(), 1)
     const endDate = endStr
-      ? new Date(endStr)
+      ? new Date(`${endStr}T23:59:59`)
       : new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
 
     const report = await reportService.getReport(startDate, endDate)

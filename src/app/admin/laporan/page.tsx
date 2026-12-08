@@ -3,6 +3,13 @@ import { AdminReportsContent } from "@/components/admin/AdminReportsContent"
 
 export const dynamic = "force-dynamic"
 
+function toLocalDateInput(d: Date) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${y}-${m}-${day}`
+}
+
 export default async function AdminReportsPage({
   searchParams,
 }: {
@@ -12,14 +19,14 @@ export default async function AdminReportsPage({
 
   const now = new Date()
   const startD = start
-    ? new Date(start)
+    ? new Date(`${start}T00:00:00`)
     : new Date(now.getFullYear(), now.getMonth(), 1)
   const endD = end
-    ? new Date(end)
+    ? new Date(`${end}T23:59:59`)
     : new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
 
-  const initialStart = startD.toISOString().slice(0, 10)
-  const initialEnd = endD.toISOString().slice(0, 10)
+  const initialStart = toLocalDateInput(startD)
+  const initialEnd = toLocalDateInput(endD)
 
   const reportData = await reportService.getReport(startD, endD)
 

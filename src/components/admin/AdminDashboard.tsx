@@ -20,15 +20,33 @@ interface DashboardProps {
         nomorPlat: string
       }
     }>
-    sixMonthsRevenue: Array<{
+    annualRevenue: Array<{
       month: string
       total: number
     }>
+    currentYear: number
+    currentMonthIndex: number
   }
 }
 
+function formatCompactRupiah(val: number): string {
+  if (val <= 0) return "Rp0"
+  if (val >= 1_000_000) {
+    const jt = val / 1_000_000
+    return `Rp${Number.isInteger(jt) ? jt : jt.toFixed(1).replace(".", ",")}jt`
+  }
+  if (val >= 1_000) {
+    return `Rp${Math.round(val / 1_000)}rb`
+  }
+  return `Rp${val}`
+}
+
 export function AdminDashboard({ data }: DashboardProps) {
-  const maxRevenue = Math.max(...data.sixMonthsRevenue.map((m) => m.total), 1000000)
+  const rawMax = Math.max(...data.annualRevenue.map((m) => m.total), 1_000_000)
+  const step = rawMax > 10_000_000 ? 5_000_000 : rawMax > 4_000_000 ? 2_000_000 : 1_000_000
+  const maxRevenue = Math.ceil(rawMax / step) * step
+  const totalYearRevenue = data.annualRevenue.reduce((sum, m) => sum + m.total, 0)
+  const yTicks = [1, 0.75, 0.5, 0.25, 0].map((ratio) => Math.round(maxRevenue * ratio))
 
   return (
     <div className="space-y-8">
@@ -90,41 +108,104 @@ export function AdminDashboard({ data }: DashboardProps) {
         </div>
       </div>
 
-      {/* Grafik Pendapatan 6 Bulan */}
-      <div className="bg-white p-6 rounded-md border border-slate-200/80 shadow-xs">
-        <div className="flex items-center justify-between mb-6">
+      {/* Grafik Pendapatan Tahunan (12 Bulan, Jan - Des) */}
+      <div className="bg-white p-6 rounded-md border border-slate-200/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
             <h2 className="font-serif text-xl font-semibold text-[#142b4a]">
-              Tren Pendapatan 6 Bulan Terakhir
+              Tren Pendapatan Tahun {data.currentYear}
             </h2>
             <p className="text-xs text-slate-500">
-              Akumulasi pembayaran sewa terverifikasi per bulan.
+              Akumulasi pembayaran lunas bulanan dimulai dari 1 Januari – 31 Desember {data.currentYear}.
             </p>
           </div>
-          <span className="text-xs font-medium text-slate-400">IDR (Rupiah)</span>
+          <div className="text-left sm:text-right">
+            <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+              Total Tahun {data.currentYear}
+            </span>
+            <span className="text-sm font-bold text-[#142b4a]">
+              {rupiah(totalYearRevenue)}
+            </span>
+          </div>
         </div>
 
-        {/* Lightweight SVG Bar Chart */}
-        <div className="h-56 w-full flex items-end gap-2 sm:gap-6 pt-8 pb-4 px-2 border-b border-slate-100">
-          {data.sixMonthsRevenue.map((item, idx) => {
-            const heightPercent = Math.max(Math.round((item.total / maxRevenue) * 100), 4)
-            return (
-              <div key={idx} className="flex-1 flex flex-col items-center h-full justify-end group">
-                <span className="text-[10px] font-medium text-slate-500 mb-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  {rupiah(item.total)}
+        {/* Lightweight 12-Month Chart with Y-Axis & Gridlines */}
+        <div className="overflow-x-auto pb-1">
+          <div className="min-w-[540px] flex gap-3 sm:gap-4 items-stretch pt-4">
+            {/* Y-Axis Labels */}
+            <div className="h-52 flex flex-col justify-between text-[10px] text-slate-400 font-medium text-right pr-1 pb-0.5 shrink-0">
+              {yTicks.map((tick, i) => (
+                <span key={i} className="leading-none">
+                  {formatCompactRupiah(tick)}
                 </span>
-                <div className="w-full max-w-[48px] bg-slate-100 rounded-t-sm h-full flex items-end overflow-hidden">
-                  <div
-                    style={{ height: `${heightPercent}%` }}
-                    className="w-full bg-[#2563eb] hover:bg-[#1d4ed8] transition-all rounded-t-sm"
-                  />
+              ))}
+            </div>
+
+            {/* Plot Area */}
+            <div className="flex-1 flex flex-col">
+              <div className="relative h-52 border-b border-slate-200 grid grid-cols-12 gap-1.5 sm:gap-2.5 items-end px-1 sm:px-2">
+                {/* Horizontal Dashed Gridlines */}
+                <div className="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                  {yTicks.map((_, i) => (
+                    <div
+                      key={i}
+                      className={`w-full ${
+                        i === yTicks.length - 1
+                          ? "border-b border-transparent"
+                          : "border-t border-dashed border-slate-200/80"
+                      }`}
+                    />
+                  ))}
                 </div>
-                <span className="text-[11px] text-slate-600 mt-2 font-medium">
-                  {item.month}
-                </span>
+
+                {/* 12 Bars (Jan - Des) */}
+                {data.annualRevenue.map((item, idx) => {
+                  const heightPercent =
+                    item.total > 0 ? Math.max((item.total / maxRevenue) * 100, 3) : 0
+                  const isCurrentMonth = idx === data.currentMonthIndex
+                  return (
+                    <div
+                      key={item.month}
+                      title={`${item.month} ${data.currentYear}: ${rupiah(item.total)}`}
+                      className="relative z-10 flex flex-col items-center justify-end h-full group"
+                    >
+                      {item.total > 0 && (
+                        <span className="text-[9px] sm:text-[10px] font-semibold mb-1.5 whitespace-nowrap text-[#142b4a]">
+                          {formatCompactRupiah(item.total).replace("Rp", "")}
+                        </span>
+                      )}
+                      <div
+                        style={{ height: `${heightPercent}%` }}
+                        className={`w-full max-w-[32px] rounded-t transition-all duration-300 ${
+                          item.total === 0
+                            ? "h-0"
+                            : isCurrentMonth
+                            ? "bg-[#2563eb] group-hover:bg-blue-700"
+                            : "bg-[#142b4a]/85 group-hover:bg-[#142b4a]"
+                        }`}
+                      />
+                    </div>
+                  )
+                })}
               </div>
-            )
-          })}
+
+              {/* X-Axis Month Labels */}
+              <div className="grid grid-cols-12 gap-1.5 sm:gap-2.5 px-1 sm:px-2 pt-2.5">
+                {data.annualRevenue.map((item, idx) => (
+                  <span
+                    key={item.month}
+                    className={`text-center text-[10px] sm:text-[11px] font-medium ${
+                      idx === data.currentMonthIndex
+                        ? "text-[#2563eb] font-semibold"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {item.month}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

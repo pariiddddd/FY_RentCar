@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { AdminBadge } from "./AdminBadge"
+import { AdminConfirmModal, AdminFeedbackModal, FeedbackState } from "./AdminActionPopup"
 import { rupiah } from "@/lib/utils"
 import { Icon } from "@/components/ui/Icon"
 
@@ -41,6 +42,8 @@ export function AdminPaymentsContent({ initialPayments }: { initialPayments: Pay
   const [rejectReason, setRejectReason] = useState("")
   const [loading, setLoading] = useState(false)
   const [actionError, setActionError] = useState("")
+  const [confirmApprovePayment, setConfirmApprovePayment] = useState<PaymentItem | null>(null)
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
 
   const filtered = payments.filter((p) => {
     const matchStatus = filterStatus === "ALL" || p.status === filterStatus
@@ -52,12 +55,13 @@ export function AdminPaymentsContent({ initialPayments }: { initialPayments: Pay
     return matchStatus && matchSearch
   })
 
-  const handleApprove = async (paymentId: string) => {
-    if (!confirm("Setujui pembayaran ini dan ubah status pesanan menjadi Lunas?")) return
+  const executeApprove = async () => {
+    if (!confirmApprovePayment) return
+    const target = confirmApprovePayment
 
     setLoading(true)
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}/approve`, {
+      const res = await fetch(`/api/admin/payments/${target.id}/approve`, {
         method: "POST",
       })
       const result = await res.json()
@@ -65,15 +69,33 @@ export function AdminPaymentsContent({ initialPayments }: { initialPayments: Pay
       if (result.success) {
         setPayments((prev) =>
           prev.map((item) =>
-            item.id === paymentId ? { ...item, status: "LUNAS" } : item
+            item.id === target.id
+              ? { ...item, status: "LUNAS", tanggalVerifikasi: new Date() }
+              : item
           )
         )
+        setConfirmApprovePayment(null)
+        setFeedback({
+          variant: "success",
+          title: "Pembayaran Diterima & Lunas",
+          message: `Pembayaran ${target.kodeReferensi} dari ${target.pemesanan.namaPenyewa} (${rupiah(target.jumlah)}) telah diverifikasi dan status pesanan kini Lunas.`,
+        })
         router.refresh()
       } else {
-        alert(result.error || "Gagal menyetujui pembayaran.")
+        setConfirmApprovePayment(null)
+        setFeedback({
+          variant: "error",
+          title: "Verifikasi Gagal",
+          message: result.error || "Gagal menyetujui pembayaran.",
+        })
       }
     } catch {
-      alert("Terjadi kesalahan sistem.")
+      setConfirmApprovePayment(null)
+      setFeedback({
+        variant: "error",
+        title: "Terjadi Kesalahan",
+        message: "Terjadi kesalahan jaringan saat memverifikasi pembayaran.",
+      })
     } finally {
       setLoading(false)
     }
@@ -95,14 +117,20 @@ export function AdminPaymentsContent({ initialPayments }: { initialPayments: Pay
       const result = await res.json()
 
       if (result.success) {
+        const rejectedTarget = selectedPayment
         setPayments((prev) =>
           prev.map((item) =>
-            item.id === selectedPayment.id ? { ...item, status: "DITOLAK" } : item
+            item.id === rejectedTarget.id ? { ...item, status: "DITOLAK" } : item
           )
         )
         setRejectModalOpen(false)
         setSelectedPayment(null)
         setRejectReason("")
+        setFeedback({
+          variant: "success",
+          title: "Pembayaran Ditolak",
+          message: `Bukti pembayaran ${rejectedTarget.kodeReferensi} telah ditolak. Notifikasi alasan penolakan dikirim ke ${rejectedTarget.pemesanan.namaPenyewa}.`,
+        })
         router.refresh()
       } else {
         setActionError(result.error || "Gagal menolak pembayaran.")
@@ -242,7 +270,7 @@ export function AdminPaymentsContent({ initialPayments }: { initialPayments: Pay
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() => handleApprove(p.id)}
+                            onClick={() => setConfirmApprovePayment(p)}
                             disabled={loading}
                             className="px-2.5 py-1 text-xs font-medium text-white bg-[#15925e] hover:bg-[#12794e] rounded transition-colors disabled:opacity-50"
                           >
@@ -374,6 +402,33 @@ export function AdminPaymentsContent({ initialPayments }: { initialPayments: Pay
           </div>
         </div>
       )}
+
+      <AdminConfirmModal
+        open={!!confirmApprovePayment}
+        title="Verifikasi Pembayaran"
+        description="Pastikan nominal transfer dan bukti pembayaran sudah sesuai sebelum menyetujui pelunasan ini."
+        details={
+          confirmApprovePayment
+            ? [
+                { label: "Kode Pembayaran", value: confirmApprovePayment.kodeReferensi },
+                { label: "Penyewa", value: confirmApprovePayment.pemesanan.namaPenyewa },
+                {
+                  label: "Kendaraan",
+                  value: `${confirmApprovePayment.pemesanan.mobil.merk} ${confirmApprovePayment.pemesanan.mobil.model}`,
+                },
+                { label: "Metode", value: confirmApprovePayment.metode },
+                { label: "Nominal", value: rupiah(confirmApprovePayment.jumlah) },
+              ]
+            : undefined
+        }
+        confirmLabel="Terima & Tandai Lunas"
+        variant="success"
+        loading={loading}
+        onConfirm={executeApprove}
+        onCancel={() => setConfirmApprovePayment(null)}
+      />
+
+      <AdminFeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />
     </div>
   )
 }

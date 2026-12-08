@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { AdminBadge } from "./AdminBadge"
+import { AdminFeedbackModal, FeedbackState } from "./AdminActionPopup"
 import { rupiah } from "@/lib/utils"
 import { VALID_CATEGORIES } from "@/lib/validations/vehicle.schema"
 import { Icon } from "@/components/ui/Icon"
@@ -33,6 +34,7 @@ export function AdminVehiclesContent({ initialVehicles }: { initialVehicles: Veh
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [uploading, setUploading] = useState(false)
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
 
   // Form State
   const [formData, setFormData] = useState({
@@ -144,8 +146,18 @@ export function AdminVehiclesContent({ initialVehicles }: { initialVehicles: Veh
           setVehicles((prev) =>
             prev.map((item) => (item.id === editingVehicle.id ? result.data : item))
           )
+          setFeedback({
+            variant: "success",
+            title: "Data Mobil Diperbarui",
+            message: `Perubahan pada ${formData.merk} ${formData.model} (${formData.nomorPlat}) berhasil disimpan.`,
+          })
         } else {
           setVehicles((prev) => [result.data, ...prev])
+          setFeedback({
+            variant: "success",
+            title: "Mobil Berhasil Ditambahkan",
+            message: `Unit ${formData.merk} ${formData.model} (${formData.nomorPlat}) telah ditambahkan ke armada aktif.`,
+          })
         }
       } else {
         setErrorMessage(result.error || "Gagal menyimpan data kendaraan")
@@ -167,11 +179,24 @@ export function AdminVehiclesContent({ initialVehicles }: { initialVehicles: Veh
         setVehicles((prev) =>
           prev.map((item) => (item.id === id ? result.data : item))
         )
+        setFeedback({
+          variant: "success",
+          title: result.data.aktif ? "Armada Diaktifkan" : "Armada Dinonaktifkan",
+          message: `Status unit ${result.data.merk} ${result.data.model} kini ${result.data.aktif ? "Aktif" : "Nonaktif"}.`,
+        })
       } else {
-        alert(result.error || "Gagal mengubah status")
+        setFeedback({
+          variant: "error",
+          title: "Gagal Mengubah Status",
+          message: result.error || "Gagal mengubah status",
+        })
       }
     } catch {
-      alert("Terjadi kesalahan saat mengubah status")
+      setFeedback({
+        variant: "error",
+        title: "Terjadi Kesalahan",
+        message: "Terjadi kesalahan saat mengubah status",
+      })
     }
   }
 
@@ -561,6 +586,8 @@ export function AdminVehiclesContent({ initialVehicles }: { initialVehicles: Veh
           </div>
         </div>
       )}
+
+      <AdminFeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />
     </div>
   )
 }

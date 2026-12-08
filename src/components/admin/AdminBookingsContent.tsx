@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { AdminBadge } from "./AdminBadge"
+import { AdminConfirmModal, AdminFeedbackModal, FeedbackState } from "./AdminActionPopup"
 import { rupiah } from "@/lib/utils"
 import { Icon } from "@/components/ui/Icon"
 
@@ -60,6 +61,8 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
   const [rejectReason, setRejectReason] = useState("")
   const [loadingAction, setLoadingAction] = useState(false)
   const [actionError, setActionError] = useState("")
+  const [confirmTarget, setConfirmTarget] = useState<Booking | null>(null)
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
 
   const filtered = bookings.filter((b) => {
     const matchStatus = statusFilter === "ALL" || b.status === statusFilter
@@ -73,31 +76,48 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
     return matchStatus && matchSearch
   })
 
-  const handleConfirm = async (bookingId: string) => {
-    if (!confirm("Konfirmasi pesanan ini? Sistem akan memvalidasi tidak ada double booking.")) return
+  const executeConfirm = async () => {
+    if (!confirmTarget) return
+    const target = confirmTarget
 
     setLoadingAction(true)
     setActionError("")
 
     try {
-      const res = await fetch(`/api/admin/bookings/${bookingId}/confirm`, {
+      const res = await fetch(`/api/admin/bookings/${target.id}/confirm`, {
         method: "POST",
       })
       const result = await res.json()
 
       if (result.success) {
         setBookings((prev) =>
-          prev.map((b) => (b.id === bookingId ? { ...b, status: "DIKONFIRMASI" } : b))
+          prev.map((b) => (b.id === target.id ? { ...b, status: "DIKONFIRMASI" } : b))
         )
-        if (selectedBooking?.id === bookingId) {
+        if (selectedBooking?.id === target.id) {
           setSelectedBooking((prev) => (prev ? { ...prev, status: "DIKONFIRMASI" } : null))
         }
+        setConfirmTarget(null)
+        setFeedback({
+          variant: "success",
+          title: "Pesanan Dikonfirmasi",
+          message: `Pesanan ${target.kodeReferensi} untuk ${target.mobil.merk} ${target.mobil.model} telah dikonfirmasi dan email notifikasi dikirim ke pelanggan.`,
+        })
         router.refresh()
       } else {
-        alert(result.error || "Gagal mengonfirmasi pesanan.")
+        setConfirmTarget(null)
+        setFeedback({
+          variant: "error",
+          title: "Konfirmasi Ditolak",
+          message: result.error || "Gagal mengonfirmasi pesanan.",
+        })
       }
     } catch {
-      alert("Terjadi kesalahan jaringan.")
+      setConfirmTarget(null)
+      setFeedback({
+        variant: "error",
+        title: "Terjadi Kesalahan",
+        message: "Terjadi kesalahan jaringan saat mengonfirmasi pesanan.",
+      })
     } finally {
       setLoadingAction(false)
     }
@@ -119,9 +139,10 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
       const result = await res.json()
 
       if (result.success) {
+        const rejectedTarget = selectedBooking
         setBookings((prev) =>
           prev.map((b) =>
-            b.id === selectedBooking.id
+            b.id === rejectedTarget.id
               ? { ...b, status: "DITOLAK", catatan: rejectReason }
               : b
           )
@@ -131,6 +152,11 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
         )
         setRejectModalOpen(false)
         setRejectReason("")
+        setFeedback({
+          variant: "success",
+          title: "Pesanan Ditolak",
+          message: `Pesanan ${rejectedTarget.kodeReferensi} telah ditolak beserta alasan penolakan dan notifikasi telah dikirim ke ${rejectedTarget.namaPenyewa}.`,
+        })
         router.refresh()
       } else {
         setActionError(result.error || "Gagal menolak pesanan.")
@@ -252,7 +278,7 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
                           <>
                             <button
                               type="button"
-                              onClick={() => handleConfirm(b.id)}
+                              onClick={() => setConfirmTarget(b)}
                               disabled={loadingAction}
                               className="px-2.5 py-1 text-xs font-medium text-white bg-[#2563eb] hover:bg-[#1d4ed8] rounded transition-colors disabled:opacity-50"
                             >
@@ -438,7 +464,7 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleConfirm(selectedBooking.id)}
+                      onClick={() => setConfirmTarget(selectedBooking)}
                       disabled={loadingAction}
                       className="px-4 py-2 bg-[#2563eb] text-white hover:bg-[#1d4ed8] rounded-md font-medium"
                     >
@@ -514,6 +540,32 @@ export function AdminBookingsContent({ initialBookings }: { initialBookings: Boo
           </div>
         </div>
       )}
+
+      <AdminConfirmModal
+        open={!!confirmTarget}
+        title="Konfirmasi Pesanan"
+        description="Sistem akan memastikan jadwal kendaraan tidak tumpang-tindih (anti double-booking) dan mengirimkan email konfirmasi ke pelanggan."
+        details={
+          confirmTarget
+            ? [
+                { label: "Kode Referensi", value: confirmTarget.kodeReferensi },
+                { label: "Penyewa", value: confirmTarget.namaPenyewa },
+                {
+                  label: "Kendaraan",
+                  value: `${confirmTarget.mobil.merk} ${confirmTarget.mobil.model} (${confirmTarget.mobil.nomorPlat})`,
+                },
+                { label: "Total Biaya", value: rupiah(confirmTarget.totalBiaya) },
+              ]
+            : undefined
+        }
+        confirmLabel="Ya, Konfirmasi Pesanan"
+        variant="primary"
+        loading={loadingAction}
+        onConfirm={executeConfirm}
+        onCancel={() => setConfirmTarget(null)}
+      />
+
+      <AdminFeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />
     </div>
   )
 }

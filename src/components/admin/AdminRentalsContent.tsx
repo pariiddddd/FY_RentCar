@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { AdminBadge } from "./AdminBadge"
+import { AdminFeedbackModal, FeedbackState } from "./AdminActionPopup"
 import { rupiah } from "@/lib/utils"
 import { Icon } from "@/components/ui/Icon"
 
@@ -47,6 +48,7 @@ export function AdminRentalsContent({ initialBookings }: { initialBookings: Rent
 
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
+  const [feedback, setFeedback] = useState<FeedbackState | null>(null)
 
   const filtered = bookings.filter((b) => {
     const isDone = b.status === "SELESAI"
@@ -117,6 +119,11 @@ export function AdminRentalsContent({ initialBookings }: { initialBookings: Rent
           )
         )
         setPickupModalOpen(false)
+        setFeedback({
+          variant: "success",
+          title: "Pengambilan Unit Tercatat",
+          message: `Unit ${targetBooking.mobil.merk} ${targetBooking.mobil.model} (${targetBooking.mobil.nomorPlat}) telah diserahkan ke ${targetBooking.namaPenyewa}. Status kini Sedang Disewa.`,
+        })
         router.refresh()
       } else {
         setErrorMsg(result.error || "Gagal mencatat pengambilan")
@@ -164,6 +171,11 @@ export function AdminRentalsContent({ initialBookings }: { initialBookings: Rent
           )
         )
         setReturnModalOpen(false)
+        setFeedback({
+          variant: "success",
+          title: "Pengembalian Selesai",
+          message: `Unit ${targetBooking.mobil.merk} ${targetBooking.mobil.model} telah kembali ke garasi${dendaManual > 0 ? ` dengan denda ${rupiah(dendaManual)}` : ""}. Status pesanan kini Selesai.`,
+        })
         router.refresh()
       } else {
         setErrorMsg(result.error || "Gagal mencatat pengembalian")
@@ -484,6 +496,8 @@ export function AdminRentalsContent({ initialBookings }: { initialBookings: Rent
           </div>
         </div>
       )}
+
+      <AdminFeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />
     </div>
   )
 }
